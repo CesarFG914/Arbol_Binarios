@@ -63,6 +63,14 @@ function draw(n){
     window.__lines.push(new LeaderLine(document.getElementById(n.id),document.getElementById(n.r.id),estilos));
   }
 }
+
+
+function inorden(n,res=[]){ if(!n) return res; if(n.t==='o'){ inorden(n.l,res); res.push(n.v); inorden(n.r,res); } else res.push(n.v); return res; }
+function preorden(n,res=[]){ if(!n) return res; res.push(n.v); if(n.t==='o'){ preorden(n.l,res); preorden(n.r,res); } return res; }
+function postorden(n,res=[]){ if(!n) return res; if(n.t==='o'){ postorden(n.l,res); postorden(n.r,res); } res.push(n.v); return res; }
+
+const recorridos=$("#recorridos");
+
 btn.addEventListener("click",()=>{
   const expr=($("#expresion").value||'').trim();
   if(!validacion.test(expr)) return alert("No es valido.");
@@ -74,5 +82,13 @@ btn.addEventListener("click",()=>{
     clean(); arbol.innerHTML='';
     const ast=rpn2ast(toRPN(tk));
     place(ast); draw(ast);
+
+    recorridos.innerHTML=`
+      <ul>
+        <li><b>Inorden:</b> ${inorden(ast).join(" ")}</li>
+        <li><b>Preorden:</b> ${preorden(ast).join(" ")}</li>
+        <li><b>Postorden:</b> ${postorden(ast).join(" ")}</li>
+      </ul>
+    `;
   }catch(e){ console.error(e); alert("Error: "+e.message); }
 });
